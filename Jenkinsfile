@@ -1,26 +1,24 @@
 pipeline {
     agent any
 
-    parameters {
-        string(name: 'APP_NAME', defaultValue: 'node-app')
+    triggers {
+        pollSCM('H/2 * * * *')
+    }
 
-        choice(
-            name: 'ENVIRONMENT',
-            choices: ['development', 'staging', 'production']
-        )
-
-        booleanParam(
-            name: 'RUN_TESTS',
-            defaultValue: true
-        )
+    tools {
+        nodejs 'Node22'
     }
 
     stages {
-        stage('Information') {
+        stage('Install') {
             steps {
-                echo "Application: ${params.APP_NAME}"
-                echo "Environment: ${params.ENVIRONMENT}"
-                echo "Run Tests: ${params.RUN_TESTS}"
+                sh 'npm ci'
+            }
+        }
+
+        stage('Validate') {
+            steps {
+                sh 'node --check index.js'
             }
         }
     }
